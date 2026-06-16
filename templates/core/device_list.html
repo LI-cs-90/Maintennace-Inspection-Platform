@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}设备管理 - 设备巡检平台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">设备管理</h1>
+    {% if is_superadmin or is_admin %}
+    <div>
+        <a href="{% url 'device_import' %}" class="btn btn-info me-2">
+            <i class="bi bi-upload me-1"></i> 导入设备
+        </a>
+        <a href="{% url 'device_add' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i> 添加设备
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <!-- Filter Form -->
+        <form method="get" class="mb-4">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" name="search" class="form-control" placeholder="搜索设备编号、名称或位置" value="{{ search_query }}">
+                </div>
+                <div class="col-md-2">
+                    <select name="status" class="form-select">
+                        <option value="">所有状态</option>
+                        <option value="normal" {% if status_filter == 'normal' %}selected{% endif %}>正常</option>
+                        <option value="abnormal" {% if status_filter == 'abnormal' %}selected{% endif %}>异常</option>
+                        <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>处理中</option>
+                        <option value="scrapped" {% if status_filter == 'scrapped' %}selected{% endif %}>报废</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="category" class="form-select">
+                        <option value="">所有分类</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.id }}" {% if category_filter == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="line" class="form-select">
+                        <option value="">所有线体</option>
+                        {% for line in lines %}
+                        <option value="{{ line }}" {% if line_filter == line %}selected{% endif %}>{{ line }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search me-1"></i> 筛选
+                    </button>
+                </div>
+            </div>
+        </form>
+        
+        <!-- Count Information -->
+        <div style="text-align: right; margin-bottom: 8px; font-size: 12px; color: #6c757d; margin-top: -10px;">
+            共 <strong>{{ total_count }}</strong> 台设备
+            {% if search_query or status_filter or category_filter %}
+            ，筛选后 <strong>{{ filtered_count }}</strong> 台
+            {% endif %}
+        </div>
+        
+        <div class="table-responsive" style="max-height: 70vh; overflow-y: auto;">
+            <table class="table table-hover table-striped">
+                <thead class="table-light sticky-top bg-white">
+                    <tr>
+                        <th>设备编号</th>
+                        <th>设备名称</th>
+                        <th>分类</th>
+                        <th>线体</th>
+                        <th>位置</th>
+                        <th>状态</th>
+                        <th>负责人</th>
+                        <th>二维码</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for device in devices %}
+                    <tr>
+                        <td><code>{{ device.code }}</code></td>
+                        <td>{{ device.name }}</td>
+                        <td>{{ device.category.name|default:"-" }}</td>
+                        <td>{{ device.line|default:"-" }}</td>
+                        <td>{{ device.location }}</td>
+                        <td>
+                            {% if device.status == 'normal' %}
+                            <span class="badge bg-success">正常</span>
+                            {% elif device.status == 'abnormal' %}
+                            <span class="badge bg-danger">异常</span>
+                            {% elif device.status == 'in_progress' %}
+                            <span class="badge bg-warning text-dark">处理中</span>
+                            {% else %}
+                            <span class="badge bg-secondary">报废</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ device.manager.username|default:"-" }}</td>
+                        <td>
+                            {% if device.qr_code %}
+                            <img src="{{ device.qr_code.url }}" width="40" height="40" alt="QR" class="border rounded">
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'device_detail' device.pk %}" class="btn btn-sm btn-outline-info">详情</a>
+                            {% if is_superadmin or is_admin %}
+                            <a href="{% url 'device_edit' device.pk %}" class="btn btn-sm btn-outline-primary">编辑</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="9" class="text-center">暂无设备记录</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

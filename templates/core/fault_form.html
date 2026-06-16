@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}上报故障 - 设备巡检平台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">上报故障</h1>
+    <a href="{% url 'fault_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> 返回
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        {% if device %}
+        <div class="card shadow-sm mb-4 border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">设备信息</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>设备名称:</strong> {{ device.name }}</p>
+                <p><strong>设备编号:</strong> {{ device.code }}</p>
+                <p><strong>设备位置:</strong> {{ device.location }}</p>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="post" enctype="multipart/form-data" id="fault-report-form">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-send me-1"></i> 立即上报
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const lineSelect = document.getElementById('id_line');
+        const deviceSelect = document.getElementById('id_device');
+
+        // All devices data from server
+        const allDevices = {{ devices_json|safe }};
+
+        function filterDevicesByLine() {
+            const selectedLine = lineSelect.value;
+            
+            // Clear current device options
+            deviceSelect.innerHTML = '';
+            
+            // Add default option
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.text = '---------';
+            deviceSelect.appendChild(defaultOption);
+            
+            // Filter and add device options based on selected line
+            allDevices.forEach(function(device) {
+                if (!selectedLine || device.line === selectedLine) {
+                    const option = document.createElement('option');
+                    option.value = device.id;
+                    option.text = device.name;
+                    deviceSelect.appendChild(option);
+                }
+            });
+        }
+
+        lineSelect.addEventListener('change', filterDevicesByLine);
+        filterDevicesByLine(); // Set initial device options
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}巡检录入 - 设备巡检平台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">提交巡检结果</h1>
+    <a href="{% url 'task_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> 取消并返回
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4 border-info">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">任务信息: {{ task.title }}</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>巡检设备:</strong> {{ task.device.name }} ({{ task.device.code }})</p>
+                <p><strong>设备位置:</strong> {{ task.device.location }}</p>
+                <p><strong>负责人:</strong> {{ task.device.manager.username }}</p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    {% if inspection_items %}
+                    <div class="mb-4">
+                        <h5 class="mb-3">巡检项检查</h5>
+                        {% for item in inspection_items %}
+                        <div class="card mb-3">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span><strong>{{ forloop.counter }}. {{ item.name }}</strong></span>
+                                {% if item.item_type == 'boolean' %}
+                                <span class="badge bg-info">有无异常</span>
+                                {% elif item.item_type == 'numeric' %}
+                                <span class="badge bg-primary">数值输入</span>
+                                {% else %}
+                                <span class="badge bg-secondary">文本描述</span>
+                                {% endif %}
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-2"><strong>巡检标准:</strong> {{ item.standard }}</p>
+                                
+                                <input type="hidden" name="item_{{ item.id }}" value="1">
+                                
+                                {% if item.item_type == 'boolean' %}
+                                <div class="mb-2">
+                                    <label class="form-label">检查结果:</label>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="item_{{ item.id }}_has_abnormal" id="bool_{{ item.id }}_false" value="false" checked>
+                                        <label class="form-check-label" for="bool_{{ item.id }}_false">无异常</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="item_{{ item.id }}_has_abnormal" id="bool_{{ item.id }}_true" value="true">
+                                        <label class="form-check-label" for="bool_{{ item.id }}_true">有异常</label>
+                                    </div>
+                                </div>
+                                
+                                {% elif item.item_type == 'numeric' %}
+                                <div class="mb-2">
+                                    <label class="form-label">检查结果:</label>
+                                    <div class="input-group">
+                                        <input type="number" step="0.01" class="form-control" name="item_{{ item.id }}_numeric_value" id="numeric_{{ item.id }}" placeholder="请输入数值">
+                                        <span class="input-group-text">{{ item.unit }}</span>
+                                    </div>
+                                    {% if item.min_value or item.max_value %}
+                                    <small class="text-muted">
+                                        参考范围: 
+                                        {% if item.min_value %}≥ {{ item.min_value }}{% endif %}
+                                        {% if item.min_value and item.max_value %} - {% endif %}
+                                        {% if item.max_value %}≤ {{ item.max_value }}{% endif %}
+                                    </small>
+                                    {% endif %}
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label">是否有异常:</label>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="item_{{ item.id }}_has_abnormal" id="abnormal_{{ item.id }}_false" value="false" checked>
+                                        <label class="form-check-label" for="abnormal_{{ item.id }}_false">无异常</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="item_{{ item.id }}_has_abnormal" id="abnormal_{{ item.id }}_true" value="true">
+                                        <label class="form-check-label" for="abnormal_{{ item.id }}_true">有异常</label>
+                                    </div>
+                                </div>
+                                
+                                {% else %}
+                                <div class="mb-2">
+                                    <label class="form-label">检查结果:</label>
+                                    <textarea class="form-control" name="item_{{ item.id }}_text_value" rows="2" placeholder="请输入检查结果"></textarea>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label">是否有异常:</label>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="item_{{ item.id }}_has_abnormal" id="text_{{ item.id }}_false" value="false" checked>
+                                        <label class="form-check-label" for="text_{{ item.id }}_false">无异常</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="item_{{ item.id }}_has_abnormal" id="text_{{ item.id }}_true" value="true">
+                                        <label class="form-check-label" for="text_{{ item.id }}_true">有异常</label>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
+                                <div>
+                                    <label class="form-label">备注:</label>
+                                    <textarea class="form-control" name="item_{{ item.id }}_remarks" rows="1" placeholder="可选备注"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        该设备的线体尚未配置巡检项，请联系管理员配置。
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mb-3 p-3 border rounded bg-light">
+                        <label class="form-label font-weight-bold">整体备注</label>
+                        <textarea class="form-control" name="remarks" rows="3" placeholder="请输入整体备注信息"></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label font-weight-bold">现场照片</label>
+                        <input type="file" class="form-control" name="photo" accept="image/*">
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-success btn-lg w-100">
+                            <i class="bi bi-check-circle me-1"></i> 提交巡检结果
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,188 @@
+{% load core_tags %}
+<!DOCTYPE html>
+<html lang="zh-hans">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}设备巡检平台{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f8f9fa; }
+        .sidebar { min-height: 100vh; background-color: #343a40; color: white; }
+        .sidebar .nav-link { color: rgba(255,255,255,.8); }
+        .sidebar .nav-link:hover { color: white; background-color: rgba(255,255,255,.1); }
+        .sidebar .nav-link.active { color: white; background-color: #0d6efd; }
+        .main-content { padding: 20px; }
+        .card { border: none; box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075); }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Mobile navbar -->
+        <nav class="navbar navbar-expand-md navbar-dark bg-dark d-md-none">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="{% url 'dashboard' %}">设备巡检平台</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mobile-menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mobile-menu">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
+                                <i class="bi bi-speedometer2 me-2"></i> 仪表盘
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'device' in request.path %}active{% endif %}" href="{% url 'device_list' %}">
+                                <i class="bi bi-cpu me-2"></i> 设备管理
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'task' in request.path %}active{% endif %}" href="{% url 'task_list' %}">
+                                <i class="bi bi-calendar-check me-2"></i> 巡检任务
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'fault' in request.path %}active{% endif %}" href="{% url 'fault_list' %}">
+                                <i class="bi bi-exclamation-triangle me-2"></i> 故障上报
+                            </a>
+                        </li>
+                        {% if user|has_group:'superadmin' or user|has_group:'admin' %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'user' in request.path %}active{% endif %}" href="{% url 'user_list' %}">
+                                <i class="bi bi-people me-2"></i> 用户管理
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'shift' in request.path %}active{% endif %}" href="{% url 'shift_list' %}">
+                                <i class="bi bi-clock me-2"></i> 班次管理
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'group' in request.path %}active{% endif %}" href="{% url 'group_list' %}">
+                                <i class="bi bi-people-fill me-2"></i> 巡检组管理
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'inspection-item' in request.path %}active{% endif %}" href="{% url 'inspection_item_list' %}">
+                                <i class="bi bi-list-check me-2"></i> 巡检项配置
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if user|has_group:'superadmin' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/">
+                                <i class="bi bi-gear me-2"></i> 系统后台
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                    <div class="text-white">
+                        <small class="text-white">当前用户: {{ user.username }} ({% for group in user.groups.all %}{{ group.name }}{% if not forloop.last %}, {% endif %}{% endfor %})</small>
+                        <form action="{% url 'logout' %}" method="post" class="mt-2">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-light btn-sm">退出登录</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="row">
+            <!-- Sidebar (desktop) -->
+            <nav class="col-md-2 d-none d-md-block sidebar">
+                <div class="position-sticky pt-3">
+                    <h5 class="px-3 mb-4">设备巡检平台</h5>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
+                                <i class="bi bi-speedometer2 me-2"></i> 仪表盘
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'device' in request.path %}active{% endif %}" href="{% url 'device_list' %}">
+                                <i class="bi bi-cpu me-2"></i> 设备管理
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'task' in request.path %}active{% endif %}" href="{% url 'task_list' %}">
+                                <i class="bi bi-calendar-check me-2"></i> 巡检任务
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'fault' in request.path %}active{% endif %}" href="{% url 'fault_list' %}">
+                                <i class="bi bi-exclamation-triangle me-2"></i> 故障上报
+                            </a>
+                        </li>
+                        {% if user|has_group:'superadmin' or user|has_group:'admin' %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'user' in request.path %}active{% endif %}" href="{% url 'user_list' %}">
+                                <i class="bi bi-people me-2"></i> 用户管理
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'shift' in request.path %}active{% endif %}" href="{% url 'shift_list' %}">
+                                <i class="bi bi-clock me-2"></i> 班次管理
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'group' in request.path %}active{% endif %}" href="{% url 'group_list' %}">
+                                <i class="bi bi-people-fill me-2"></i> 巡检组管理
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'inspection-item' in request.path %}active{% endif %}" href="{% url 'inspection_item_list' %}">
+                                <i class="bi bi-list-check me-2"></i> 巡检项配置
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if user|has_group:'superadmin' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/">
+                                <i class="bi bi-gear me-2"></i> 系统后台
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                    <hr>
+                    <div class="px-3">
+                        <small class="text-white">当前用户: {{ user.username }} ({% for group in user.groups.all %}{{ group.name }}{% if not forloop.last %}, {% endif %}{% endfor %})</small>
+                        <form action="{% url 'logout' %}" method="post" class="mt-2">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-light btn-sm w-100">退出登录</button>
+                        </form>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Main content -->
+            <main class="col-md-10 ms-sm-auto col-lg-10 px-md-4 main-content">
+                <!-- Top navigation (desktop) -->
+                <div class="d-flex justify-content-between align-items-center mb-4 d-none d-md-flex">
+                    <div></div>
+                    <div class="text-right">
+                        <span class="me-3">
+                            <strong>{{ user.username }}</strong>
+                            <span class="text-muted">({% for group in user.groups.all %}{{ group.name }}{% if not forloop.last %}, {% endif %}{% endfor %})</span>
+                        </span>
+                    </div>
+                </div>
+                
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}指派任务 - 设备巡检平台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">指派巡检任务</h1>
+    <a href="{% url 'task_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> 返回列表
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="post" id="inspection-plan-form">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6">{{ form.line|as_crispy_field }}</div>
+                    </div>
+                    {{ form.device|as_crispy_field }}
+                    {{ form.group|as_crispy_field }}
+                    {{ form.inspector|as_crispy_field }}
+                    {{ form.is_recurring|as_crispy_field }}
+
+                    <div id="recurring-fields" style="display: none;">
+                        <div class="row">
+                            <div class="col-md-6">{{ form.period|as_crispy_field }}</div>
+                            <div class="col-md-6">{{ form.shift|as_crispy_field }}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">{{ form.start_date|as_crispy_field }}</div>
+                            <div class="col-md-6">{{ form.end_date|as_crispy_field }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-calendar-check me-1"></i> 指派任务
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const isRecurringCheckbox = document.getElementById('id_is_recurring');
+        const recurringFields = document.getElementById('recurring-fields');
+        const lineSelect = document.getElementById('id_line');
+        const deviceSelect = document.getElementById('id_device');
+        const groupSelect = document.getElementById('id_group');
+        const inspectorSelect = document.getElementById('id_inspector');
+
+        // All devices data from server
+        const allDevices = {{ devices_json|safe }};
+        
+        // All groups data from server
+        const allGroups = {{ groups_json|safe }};
+        
+        // Store all inspectors for reset
+        const allInspectors = [];
+        Array.from(inspectorSelect.options).forEach(function(option) {
+            allInspectors.push({
+                value: option.value,
+                text: option.text
+            });
+        });
+
+        function toggleRecurringFields() {
+            if (isRecurringCheckbox.checked) {
+                recurringFields.style.display = 'block';
+            } else {
+                recurringFields.style.display = 'none';
+            }
+        }
+
+        function filterDevicesByLine() {
+            const selectedLine = lineSelect.value;
+            
+            // Clear current device options
+            deviceSelect.innerHTML = '';
+            
+            // Add default option
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.text = '---------';
+            deviceSelect.appendChild(defaultOption);
+            
+            // Filter and add device options based on selected line
+            allDevices.forEach(function(device) {
+                if (!selectedLine || device.line === selectedLine) {
+                    const option = document.createElement('option');
+                    option.value = device.id;
+                    option.text = device.name;
+                    deviceSelect.appendChild(option);
+                }
+            });
+        }
+
+        function filterInspectorsByGroup() {
+            const selectedGroupId = groupSelect.value;
+            
+            // Clear current inspector options
+            inspectorSelect.innerHTML = '';
+            
+            // Add default option
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.text = '---------';
+            inspectorSelect.appendChild(defaultOption);
+            
+            if (selectedGroupId) {
+                // Find the selected group
+                const selectedGroup = allGroups.find(function(group) {
+                    return group.id == selectedGroupId;
+                });
+                
+                if (selectedGroup && selectedGroup.members) {
+                    // Add only members of the selected group
+                    selectedGroup.members.forEach(function(member) {
+                        const option = document.createElement('option');
+                        option.value = member.id;
+                        option.text = member.username;
+                        inspectorSelect.appendChild(option);
+                    });
+                }
+            } else {
+                // No group selected, show all inspectors
+                allInspectors.forEach(function(inspector) {
+                    const option = document.createElement('option');
+                    option.value = inspector.value;
+                    option.text = inspector.text;
+                    inspectorSelect.appendChild(option);
+                });
+            }
+            
+            // Clear inspector selection when group changes
+            inspectorSelect.value = '';
+        }
+
+        isRecurringCheckbox.addEventListener('change', toggleRecurringFields);
+        lineSelect.addEventListener('change', filterDevicesByLine);
+        groupSelect.addEventListener('change', filterInspectorsByGroup);
+        
+        toggleRecurringFields(); // Set initial state
+        filterDevicesByLine(); // Set initial device options
+        filterInspectorsByGroup(); // Set initial inspector options
+    });
+</script>
+{% endblock %}

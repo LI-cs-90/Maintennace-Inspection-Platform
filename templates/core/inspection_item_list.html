@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}巡检项配置 - 设备巡检平台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">巡检项配置</h1>
+    <a href="{% url 'inspection_item_add' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i> 添加巡检项
+    </a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="mb-4">
+            <div class="d-flex gap-3 align-items-end">
+                <div>
+                    <select name="line" class="form-select">
+                        <option value="">所有线体</option>
+                        {% for line in lines %}
+                        <option value="{{ line }}" {% if line_filter == line %}selected{% endif %}>{{ line }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i> 筛选
+                    </button>
+                </div>
+                <div>
+                    <a href="{% url 'inspection_item_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> 重置
+                    </a>
+                </div>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>线体</th>
+                        <th>巡检项名称</th>
+                        <th>类型</th>
+                        <th>巡检标准</th>
+                        <th>单位</th>
+                        <th>范围</th>
+                        <th>排序</th>
+                        <th>状态</th>
+                        <th>自动工单</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>{{ item.line }}</td>
+                        <td>{{ item.name }}</td>
+                        <td>
+                            {% if item.item_type == 'boolean' %}
+                            <span class="badge bg-info">有无异常</span>
+                            {% elif item.item_type == 'numeric' %}
+                            <span class="badge bg-primary">数值输入</span>
+                            {% else %}
+                            <span class="badge bg-secondary">文本描述</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.standard }}</td>
+                        <td>{{ item.unit|default:"-" }}</td>
+                        <td>
+                            {% if item.item_type == 'numeric' %}
+                            {% if item.min_value %}≥ {{ item.min_value }}{% endif %}
+                            {% if item.min_value and item.max_value %} - {% endif %}
+                            {% if item.max_value %}≤ {{ item.max_value }}{% endif %}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td>{{ item.order }}</td>
+                        <td>
+                            {% if item.is_active %}
+                            <span class="badge bg-success">启用</span>
+                            {% else %}
+                            <span class="badge bg-secondary">禁用</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.auto_create_fault %}
+                            <span class="badge bg-success">是</span>
+                            {% else %}
+                            <span class="badge bg-secondary">否</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'inspection_item_edit' item.pk %}" class="btn btn-sm btn-primary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'inspection_item_delete' item.pk %}" class="btn btn-sm btn-danger">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="10" class="text-center">暂无巡检项配置</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

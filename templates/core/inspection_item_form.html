@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if form.instance.pk %}编辑{% else %}添加{% endif %}巡检项 - 设备巡检平台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{% if form.instance.pk %}编辑{% else %}添加{% endif %}巡检项</h1>
+    <a href="{% url 'inspection_item_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> 返回
+    </a>
+</div>
+
+<div class="card shadow-sm" style="max-width: 600px;">
+    <div class="card-body p-5">
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group mb-4">
+                <label class="form-label">{{ form.line.label }}</label>
+                {{ form.line }}
+            </div>
+
+            <div class="form-group mb-4">
+                <label class="form-label">{{ form.order.label }}</label>
+                <input type="number" name="order" id="id_order" class="form-control" value="{{ form.order.value|default:0 }}">
+            </div>
+
+            <div class="form-group mb-4">
+                <label class="form-label">{{ form.name.label }}</label>
+                <input type="text" name="name" id="id_name" class="form-control" value="{{ form.name.value|default:'' }}" placeholder="请输入巡检项名称">
+            </div>
+
+            <div class="form-group mb-4">
+                <label class="form-label">{{ form.standard.label }}</label>
+                <textarea name="standard" id="id_standard" class="form-control" rows="3" placeholder="请输入巡检标准">{{ form.standard.value|default:'' }}</textarea>
+            </div>
+
+            <div class="form-group mb-4">
+                <label class="form-label">{{ form.item_type.label }}</label>
+                <select name="item_type" id="id_item_type" class="form-control">
+                    {% for choice in form.item_type.field.choices %}
+                    <option value="{{ choice.0 }}" {% if form.item_type.value == choice.0 %}selected{% endif %}>{{ choice.1 }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group mb-4" id="unit-field" style="display: none;">
+                <label class="form-label">{{ form.unit.label }}</label>
+                <input type="text" name="unit" id="id_unit" class="form-control" value="{{ form.unit.value|default:'' }}" placeholder="如: °C, MPa, mm">
+            </div>
+
+            <div class="form-group mb-4" id="numeric-fields">
+                <label class="form-label">参考范围</label>
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label">{{ form.min_value.label }}</label>
+                        <input type="number" step="0.01" name="min_value" id="id_min_value" class="form-control" value="{{ form.min_value.value|default:'' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">{{ form.max_value.label }}</label>
+                        <input type="number" step="0.01" name="max_value" id="id_max_value" class="form-control" value="{{ form.max_value.value|default:'' }}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group mb-4 pt-3 border-top">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input type="checkbox" name="is_active" id="id_is_active" class="form-check-input" {% if form.is_active.value %}checked{% endif %}>
+                            <label class="form-check-label" for="id_is_active">{{ form.is_active.label }}</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input type="checkbox" name="auto_create_fault" id="id_auto_create_fault" class="form-check-input" {% if form.auto_create_fault.value %}checked{% endif %}>
+                            <label class="form-check-label" for="id_auto_create_fault">{{ form.auto_create_fault.label }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-3">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    <i class="bi bi-check-circle me-1"></i> 保存
+                </button>
+                <a href="{% url 'inspection_item_list' %}" class="btn btn-outline-secondary flex-grow-1">
+                    <i class="bi bi-x-circle me-1"></i> 取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const itemTypeSelect = document.getElementById('id_item_type');
+    const numericFields = document.getElementById('numeric-fields');
+    const unitField = document.getElementById('unit-field');
+    
+    function toggleFields() {
+        if (itemTypeSelect.value === 'numeric') {
+            numericFields.style.display = 'block';
+            unitField.style.display = 'block';
+        } else {
+            numericFields.style.display = 'none';
+            unitField.style.display = 'none';
+        }
+    }
+    
+    itemTypeSelect.addEventListener('change', toggleFields);
+    toggleFields();
+});
+</script>
+{% endblock %}

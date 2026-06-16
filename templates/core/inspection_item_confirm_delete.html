@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}删除巡检项 - 设备巡检平台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">删除巡检项</h1>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>警告：</strong>此操作不可撤销！
+        </div>
+        
+        <p>确定要删除以下巡检项吗？</p>
+        
+        <table class="table table-bordered">
+            <tr>
+                <th style="width: 150px;">线体</th>
+                <td>{{ object.line }}</td>
+            </tr>
+            <tr>
+                <th>巡检项名称</th>
+                <td>{{ object.name }}</td>
+            </tr>
+            <tr>
+                <th>巡检标准</th>
+                <td>{{ object.standard }}</td>
+            </tr>
+            <tr>
+                <th>类型</th>
+                <td>{{ object.get_item_type_display }}</td>
+            </tr>
+        </table>
+        
+        <form method="post" class="mt-4">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash me-1"></i> 确认删除
+            </button>
+            <a href="{% url 'inspection_item_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-x-circle me-1"></i> 取消
+            </a>
+        </form>
+    </div>
+</div>
+{% endblock %}

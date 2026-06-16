@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}设备详情 - 设备巡检平台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">设备详情: {{ device.name }}</h1>
+    <div>
+        <a href="{% url 'device_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> 返回
+        </a>
+        {% if is_superadmin or is_admin %}
+        <a href="{% url 'device_edit' device.pk %}" class="btn btn-primary">
+            <i class="bi bi-pencil me-1"></i> 编辑
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">基本信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">设备编号</label>
+                        <p class="h5"><code>{{ device.code }}</code></p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">设备名称</label>
+                        <p class="h5">{{ device.name }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">分类</label>
+                        <p class="h5">{{ device.category.name|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">线体</label>
+                        <p class="h5">{{ device.line|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">型号</label>
+                        <p class="h5">{{ device.model|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">位置</label>
+                        <p class="h5">{{ device.location }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">负责人</label>
+                        <p class="h5">{{ device.manager.username|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">采购日期</label>
+                        <p class="h5">{{ device.purchase_date|date:"Y-m-d"|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">当前状态</label>
+                        <p class="h5">
+                            {% if device.status == 'normal' %}
+                            <span class="badge bg-success">正常</span>
+                            {% elif device.status == 'abnormal' %}
+                            <span class="badge bg-danger">异常</span>
+                            {% elif device.status == 'in_progress' %}
+                            <span class="badge bg-warning text-dark">处理中</span>
+                            {% else %}
+                            <span class="badge bg-secondary">报废</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">设备二维码</h5>
+            </div>
+            <div class="card-body text-center">
+                {% if device.qr_code %}
+                <img src="{{ device.qr_code.url }}" class="img-fluid border rounded" alt="QR Code">
+                <div class="mt-2 text-muted small">
+                    扫码可快速查看设备信息
+                </div>
+                {% else %}
+                <p class="text-muted">二维码未生成</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

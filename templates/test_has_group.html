@@ -1,0 +1,20 @@
+{% load core_tags %}
+<!DOCTYPE html>
+<html lang="zh-hans">
+<head>
+    <meta charset="UTF-8">
+    <title>测试has_group标签</title>
+</head>
+<body>
+    <h1>测试has_group标签</h1>
+    {% if user.is_authenticated %}
+        <p>当前用户: {{ user.username }}</p>
+        <p>是否为superadmin: {{ user|has_group:'superadmin' }}</p>
+        <p>是否为admin: {{ user|has_group:'admin' }}</p>
+        <p>是否为inspector: {{ user|has_group:'inspector' }}</p>
+        <p>是否为guest: {{ user|has_group:'guest' }}</p>
+    {% else %}
+        <p>未登录</p>
+    {% endif %}
+</body>
+</html>

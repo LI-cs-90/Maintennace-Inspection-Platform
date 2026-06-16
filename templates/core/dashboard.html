@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+
+{% block title %}仪表盘 - 设备巡检平台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">数据概览</h1>
+    <div class="d-flex align-items-center">
+        <div class="text-center">
+            <p class="small mb-1">手机扫码访问</p>
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=https://gab-aspirate-corned.ngrok-free.dev/" alt="QR Code" style="width: 80px; height: 80px;">
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row row-cols-1 row-cols-sm-2 row-cols-md-6 g-2 mb-6">
+    <div class="col">
+        <div class="card bg-primary text-white h-100">
+            <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                <h5 class="card-title text-nowrap" style="font-size: 14px;">总设备数</h5>
+                <h2 class="display-5">{{ total_devices }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card bg-danger text-white h-100">
+            <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                <h5 class="card-title text-nowrap" style="font-size: 14px;">异常未闭环</h5>
+                <h2 class="display-5">{{ inspection_abnormal_pending }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card bg-secondary text-white h-100">
+            <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                <h5 class="card-title text-nowrap" style="font-size: 14px;">本月巡检任务完成率</h5>
+                <h2 class="display-5">{{ monthly_completion_rate|floatformat:1 }}%</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card bg-danger text-white h-100">
+            <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                <h5 class="card-title text-nowrap" style="font-size: 14px;">巡检任务延期率</h5>
+                <h2 class="display-5">{{ monthly_overdue_rate|floatformat:1 }}%</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card bg-secondary text-white h-100">
+            <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                <h5 class="card-title text-nowrap" style="font-size: 14px;">当日巡检任务</h5>
+                <h2 class="display-5">{{ total_tasks_today }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card bg-secondary text-white h-100">
+            <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                <h5 class="card-title text-nowrap" style="font-size: 14px;">当日巡检任务完成率</h5>
+                <h2 class="display-5">{{ today_completion_rate|floatformat:1 }}%</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-6">
+    <!-- Recent Tasks -->
+    <div class="col-12 col-md-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>最近巡检任务</span>
+                <a href="{% url 'task_list' %}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>设备</th>
+                                <th>巡检组</th>
+                                <th>巡检员</th>
+                                <th>计划时间</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in recent_tasks %}
+                            <tr>
+                                <td>{{ task.device.name }}</td>
+                                <td>{{ task.group.name|default:"-" }}</td>
+                                <td>{{ task.inspector.username|default:"-" }}</td>
+                                <td>{{ task.scheduled_time|date:"m-d H:i" }}</td>
+                                <td>
+                                    {% if task.status == 'pending' %}
+                                    <span class="badge bg-warning">待巡检</span>
+                                    {% elif task.status == 'completed' %}
+                                    <span class="badge bg-success">已完成</span>
+                                    {% elif task.status == 'cancelled' %}
+                                    <span class="badge bg-secondary">已取消</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">已延期</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center">暂无当日任务</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Faults -->
+    <div class="col-12 col-md-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>最近异常记录</span>
+                <a href="{% url 'fault_list' %}" class="btn btn-sm btn-outline-danger">查看全部</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>设备</th>
+                                <th>等级</th>
+                                <th>上报时间</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for fault in recent_faults %}
+                            <tr>
+                                <td>{{ fault.device.name }}</td>
+                                <td>
+                                    {% if fault.level == 'urgent' %}
+                                    <span class="text-danger font-weight-bold">紧急</span>
+                                    {% elif fault.level == 'important' %}
+                                    <span class="text-warning">重要</span>
+                                    {% else %}
+                                    <span>一般</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ fault.created_at|date:"m-d H:i" }}</td>
+                                <td>
+                                    {% if fault.status == 'pending' %}
+                                    <span class="badge bg-secondary">待处理</span>
+                                    {% elif fault.status == 'processing' %}
+                                    <span class="badge bg-info">处理中</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center">暂无异常记录</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="{% url 'export_report' %}" class="btn btn-success">
+        <i class="bi bi-file-earmark-excel me-2"></i> 导出本月巡检报表 (Excel)
+    </a>
+    <div class="float-end">
+        <div class="btn-group">
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                自动刷新: {{ refresh_interval }}分钟
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="?refresh=1">1分钟</a></li>
+                <li><a class="dropdown-item" href="?refresh=5">5分钟</a></li>
+                <li><a class="dropdown-item" href="?refresh=10">10分钟</a></li>
+                <li><a class="dropdown-item" href="?refresh=30">30分钟</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="?refresh=0">关闭自动刷新</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto refresh functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const refreshInterval = {{ refresh_interval_minutes }};
+        
+        if (refreshInterval > 0) {
+            // Convert minutes to milliseconds
+            const interval = refreshInterval * 60 * 1000;
+            
+            // Set up auto refresh
+            setInterval(function() {
+                window.location.reload();
+            }, interval);
+        }
+    });
+</script>
+{% endblock %}

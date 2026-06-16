@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}处理故障 - 设备巡检平台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">故障处理闭环</h1>
+    <a href="{% url 'fault_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> 返回
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4 border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">故障详情: {{ fault.device.name }}</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>故障描述:</strong> {{ fault.description }}</p>
+                <p><strong>故障等级:</strong> {{ fault.get_level_display }}</p>
+                <p><strong>上报时间:</strong> {{ fault.created_at|date:"Y-m-d H:i" }}</p>
+                {% if fault.photo %}
+                <div class="mt-2">
+                    <p><strong>现场照片:</strong></p>
+                    <img src="{{ fault.photo.url }}" class="img-fluid rounded border" style="max-height: 300px;">
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-lg me-1"></i> 完成处理
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}导入设备台账 - 设备巡检平台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">导入设备台账 (Excel)</h1>
+    <a href="{% url 'device_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> 返回设备列表
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <p class="text-muted">请上传包含设备信息的 Excel 文件。文件应包含以下列：</p>
+                <ul class="list-group mb-4">
+                    <li class="list-group-item"><strong>设备编号</strong> (必填)</li>
+                    <li class="list-group-item"><strong>设备名称</strong> (必填)</li>
+                    <li class="list-group-item"><strong>线体</strong> (必填)</li>
+                    <li class="list-group-item"><strong>位置</strong> (必填)</li>
+                    <li class="list-group-item"><strong>状态</strong> (可选，可填写 '正常', '异常', '处理中', '维护中', '报废'，默认为 '正常')</li>
+                </ul>
+                <p class="text-danger">注意：Excel 文件第一行必须是标题行，且列顺序需与上述一致。</p>
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="excel_file" class="form-label">选择 Excel 文件</label>
+                        <input class="form-control" type="file" id="excel_file" name="excel_file" accept=".xlsx, .xls" required>
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-upload me-1"></i> 上传并导入
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

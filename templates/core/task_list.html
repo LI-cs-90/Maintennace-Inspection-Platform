@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}巡检任务 - 设备巡检平台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">巡检任务</h1>
+    <div class="d-flex gap-2">
+        {% if is_superadmin or is_admin %}
+        <a href="{% url 'task_add' %}" class="btn btn-primary">
+            <i class="bi bi-calendar-plus me-1"></i> 指派任务
+        </a>
+        {% endif %}
+        <a href="{% url 'export_tasks' %}?{% if search_query %}search={{ search_query }}&{% endif %}{% if status_filter %}status={{ status_filter }}&{% endif %}{% if inspector_filter %}inspector={{ inspector_filter }}&{% endif %}{% if line_filter %}line={{ line_filter }}&{% endif %}{% if start_date %}start_date={{ start_date }}&{% endif %}{% if end_date %}end_date={{ end_date }}{% endif %}" class="btn btn-success">
+            <i class="bi bi-download me-1"></i> 导出Excel
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="mb-4">
+            <div class="d-flex flex-wrap gap-3 align-items-end">
+                <div class="flex-grow-1">
+                    <input type="text" name="search" class="form-control" placeholder="搜索任务标题、设备名称或编号" value="{{ search_query }}">
+                </div>
+                <div>
+                    <select name="status" class="form-select">
+                        <option value="">所有状态</option>
+                        {% for value, label in statuses %}
+                        <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <select name="group" class="form-select">
+                        <option value="">所有巡检组</option>
+                        {% for group in groups %}
+                        <option value="{{ group.id }}" {% if group_filter == group.id|stringformat:'s' %}selected{% endif %}>{{ group.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <select name="inspector" class="form-select">
+                        <option value="">所有巡检员</option>
+                        {% for inspector in inspectors %}
+                        <option value="{{ inspector.id }}" {% if inspector_filter == inspector.id|stringformat:'s' %}selected{% endif %}>{{ inspector.username }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <select name="line" class="form-select">
+                        <option value="">所有线体</option>
+                        {% for line in lines %}
+                        <option value="{{ line }}" {% if line_filter == line %}selected{% endif %}>{{ line }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <input type="date" name="start_date" class="form-control" placeholder="开始日期" value="{{ start_date }}">
+                </div>
+                <div>
+                    <input type="date" name="end_date" class="form-control" placeholder="结束日期" value="{{ end_date }}">
+                </div>
+                <div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i> 筛选
+                    </button>
+                </div>
+                <div>
+                    <a href="{% url 'task_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> 重置
+                    </a>
+                </div>
+            </div>
+        </form>
+        
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>任务标题</th>
+                        <th>巡检设备</th>
+                        <th>位置</th>
+                        <th>巡检组</th>
+                        <th>巡检员</th>
+                        <th>计划时间</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks %}
+                    <tr {% if task.status == 'cancelled' %}class="task-cancelled"{% endif %}>
+                        <td>{{ task.title }}</td>
+                        <td>{{ task.device.name }}</td>
+                        <td>{{ task.device.location }}</td>
+                        <td>{{ task.group.name|default:"-" }}</td>
+                        <td>{{ task.inspector.username|default:"-" }}</td>
+                        <td>{{ task.scheduled_time|date:"Y-m-d H:i" }}</td>
+                        <td>
+                            {% if task.status == 'pending' %}
+                            <span class="badge bg-warning text-dark">待巡检</span>
+                            {% elif task.status == 'completed' %}
+                            <span class="badge bg-success">已完成</span>
+                            {% elif task.status == 'cancelled' %}
+                            <span class="badge bg-secondary">已取消</span>
+                            {% else %}
+                            <span class="badge bg-danger">已延期</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if task.status == 'pending' and not is_guest %}
+                                {% if is_superadmin or is_admin or is_inspector or task.inspector == user %}
+                                <a href="{% url 'task_inspect' task.pk %}" class="btn btn-sm btn-success" data-scheduled-time="{{ task.scheduled_time|date:'Y-m-d H:i:s' }}">去巡检</a>
+                                {% endif %}
+                                {% if is_superadmin or is_admin %}
+                                <a href="{% url 'task_edit' task.pk %}" class="btn btn-sm btn-primary ms-1">调整</a>
+                                <a href="{% url 'task_cancel' task.pk %}" class="btn btn-sm btn-secondary ms-1">取消</a>
+                                {% endif %}
+                            {% elif task.status == 'completed' %}
+                            {% if task.record %}
+                            <a href="{% url 'inspection_record_detail' task.record.id %}" class="btn btn-sm btn-info">查看记录</a>
+                            {% else %}
+                            <span class="text-muted">无记录</span>
+                            {% endif %}
+                            {% elif task.status == 'cancelled' %}
+                            <span class="text-muted">已取消</span>
+                            <a href="{% url 'task_cancel_reason' task.pk %}" class="btn btn-sm btn-outline-secondary ms-1">查看原因</a>
+                            {% else %}
+                                {% if is_superadmin or is_admin or is_inspector or task.inspector == user %}
+                                <a href="{% url 'task_inspect' task.pk %}" class="btn btn-sm btn-success">去巡检</a>
+                                {% endif %}
+                                {% if is_superadmin or is_admin %}
+                                <a href="{% url 'task_edit' task.pk %}" class="btn btn-sm btn-primary ms-1">调整</a>
+                                <a href="{% url 'task_cancel' task.pk %}" class="btn btn-sm btn-secondary ms-1">取消</a>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" class="text-center">暂无待处理巡检任务</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Get current time in milliseconds
+        const currentTime = new Date().getTime();
+        
+        // Add click event listeners to all "去巡检" buttons
+        const inspectButtons = document.querySelectorAll('a.btn-success');
+        inspectButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                // Get task scheduled time from data attribute
+                const scheduledTimeStr = this.getAttribute('data-scheduled-time');
+                if (scheduledTimeStr) {
+                    const scheduledTime = new Date(scheduledTimeStr).getTime();
+                    // Allow 1 hour grace period
+                    const gracePeriod = 60 * 60 * 1000; // 1 hour in milliseconds
+                    
+                    if (currentTime < scheduledTime - gracePeriod) {
+                        e.preventDefault();
+                        // Create and show error message
+                        const errorDiv = document.createElement('div');
+                        errorDiv.className = 'alert alert-danger mt-2';
+                        errorDiv.textContent = '巡检任务时间未到，当前时间早于计划巡检时间1小时以上。';
+                        
+                        // Find the parent cell and append the error message
+                        const parentCell = this.parentElement;
+                        parentCell.appendChild(errorDiv);
+                        
+                        // Remove error message after 3 seconds
+                        setTimeout(() => {
+                            errorDiv.remove();
+                        }, 3000);
+                    }
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .alert {
+        margin-top: 0.5rem;
+        padding: 0.5rem;
+        font-size: 0.875rem;
+    }
+    tr.task-cancelled {
+        background-color: #f8f9fa;
+    }
+</style>
+{% endblock %}

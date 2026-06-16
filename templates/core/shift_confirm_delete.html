@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}删除班次 - 设备巡检平台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">删除班次</h1>
+    <a href="{% url 'shift_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> 返回
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">确认删除</h5>
+            </div>
+            <div class="card-body">
+                <p>您确定要删除班次 <strong>{{ object.name }}</strong> 吗？</p>
+                <p class="text-danger">此操作不可撤销！</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-1"></i> 确认删除
+                    </button>
+                    <a href="{% url 'shift_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle me-1"></i> 取消
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

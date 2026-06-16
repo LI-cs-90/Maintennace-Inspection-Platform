@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}查看取消原因{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h5>取消巡检任务</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-secondary mb-4">
+                        <strong>任务：</strong>{{ task.title }}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">确认人</label>
+                        <div class="p-3 bg-light rounded">
+                            {{ task.cancelled_by.username|default:"-" }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">取消原因</label>
+                        <div class="p-3 bg-light rounded">
+                            {{ task.cancel_reason|linebreaks }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">取消时间</label>
+                        <div class="p-3 bg-light rounded">
+                            {{ task.updated_at|date:"Y-m-d H:i:s" }}
+                        </div>
+                    </div>
+                    
+                    <a href="{% url 'task_list' %}" class="btn btn-outline-secondary w-100">返回列表</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}巡检记录详情 - 设备巡检平台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">巡检记录详情</h1>
+    <a href="{% url 'task_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> 返回任务列表
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">任务信息</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th style="width: 120px;">任务标题</th>
+                        <td>{{ record.task.title }}</td>
+                    </tr>
+                    <tr>
+                        <th>设备</th>
+                        <td>{{ record.task.device.name }} ({{ record.task.device.code }})</td>
+                    </tr>
+                    <tr>
+                        <th>位置</th>
+                        <td>{{ record.task.device.location }}</td>
+                    </tr>
+                    <tr>
+                        <th>线体</th>
+                        <td>{{ record.task.device.line }}</td>
+                    </tr>
+                    <tr>
+                        <th>巡检员</th>
+                        <td>{{ record.inspector.username }}</td>
+                    </tr>
+                    <tr>
+                        <th>巡检时间</th>
+                        <td>{{ record.inspection_time|date:"Y-m-d H:i:s" }}</td>
+                    </tr>
+                    <tr>
+                        <th>巡检状态</th>
+                        <td>
+                            {% if record.inspection_status == 'normal' %}
+                            <span class="badge bg-success">无异常</span>
+                            {% else %}
+                            <span class="badge bg-danger">有异常</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">备注与附件</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th style="width: 120px;">备注</th>
+                        <td>{{ record.remarks|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>现场照片</th>
+                        <td>
+                            {% if record.photo %}
+                            <a href="{{ record.photo.url }}" target="_blank">
+                                <img src="{{ record.photo.url }}" alt="现场照片" style="max-width: 200px; max-height: 200px;" class="img-thumbnail">
+                            </a>
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header">
+        <h5 class="card-title mb-0">巡检项检查结果</h5>
+    </div>
+    <div class="card-body">
+        {% if record.item_results.exists %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>巡检项</th>
+                        <th>类型</th>
+                        <th>巡检标准</th>
+                        <th>检查结果</th>
+                        <th>状态</th>
+                        <th>备注</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in record.item_results.all %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ result.item.name }}</td>
+                        <td>
+                            {% if result.item.item_type == 'boolean' %}
+                            <span class="badge bg-info">有无异常</span>
+                            {% elif result.item.item_type == 'numeric' %}
+                            <span class="badge bg-primary">数值输入</span>
+                            {% else %}
+                            <span class="badge bg-secondary">文本描述</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ result.item.standard }}</td>
+                        <td>
+                            {% if result.item.item_type == 'boolean' %}
+                            {% if result.has_abnormal %}
+                            <span class="text-danger">有异常</span>
+                            {% else %}
+                            <span class="text-success">无异常</span>
+                            {% endif %}
+                            {% elif result.item.item_type == 'numeric' %}
+                            {{ result.numeric_value }} {{ result.item.unit }}
+                            {% else %}
+                            {{ result.text_value|default:"-" }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if result.has_abnormal %}
+                            <span class="badge bg-danger">异常</span>
+                            {% else %}
+                            <span class="badge bg-success">正常</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ result.remarks|default:"-" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            此巡检记录没有巡检项检查结果（可能是旧版本创建的记录）。
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

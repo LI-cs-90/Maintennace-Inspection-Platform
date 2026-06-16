@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}删除用户{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">删除用户</h1>
+    <a href="{% url 'user_list' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left me-1"></i> 返回
+    </a>
+</div>
+
+<div class="alert alert-danger" role="alert">
+    <h4 class="alert-heading">确认删除</h4>
+    <p>您确定要删除用户 <strong>{{ object.username }}</strong> 吗？此操作无法撤销。</p>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">确认删除</button>
+    <a href="{% url 'user_list' %}" class="btn btn-secondary">取消</a>
+</form>
+{% endblock %}
